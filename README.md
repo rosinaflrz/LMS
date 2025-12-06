@@ -180,8 +180,3 @@ Once deployed, access the API documentation at:
 - Swagger UI: `/swagger/`
 - ReDoc: `/redoc/`
 
-
-=======
-# LMS
-LMS proyecto final servidor individual
->>>>>>> 0c6c4b87a69b02acaf1e31aafac2d10df1923ea1
