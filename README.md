@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Django LMS Project
 
 A Learning Management System (LMS) built with Django and Django REST Framework.
@@ -180,3 +181,7 @@ Once deployed, access the API documentation at:
 - ReDoc: `/redoc/`
 
 
+=======
+# LMS
+LMS proyecto final servidor individual
+>>>>>>> 0c6c4b87a69b02acaf1e31aafac2d10df1923ea1
