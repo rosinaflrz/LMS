@@ -1,0 +1,35 @@
+<nav class="bg-gray-800 text-white p-4 flex justify-between items-center sticky top-0 z-30 shadow-md">
+    <a href="{% url 'home' %}" class="text-xl font-bold hover:text-gray-300 transition">MiLMS</a>
+    <div>
+        {% if user.is_authenticated %}
+        <div class="flex items-center gap-4">
+            <a href="{% url 'my_courses' %}" class="text-gray-300 hover:text-white transition font-medium">
+                Mis Cursos
+            </a>
+            
+            <div class="h-6 w-px bg-gray-600"></div>
+
+            <div class="flex items-center gap-2">
+                {% if user.profile.avatar %}
+                <img src="{{ user.profile.avatar.url }}" alt="avatar" class="w-8 h-8 rounded-full object-cover border border-gray-600" />
+                {% else %}
+                <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-sm font-semibold shadow-sm">
+                    {{ user.username|slice:":1"|upper }}
+                </div>
+                {% endif %}
+                <span class="hidden sm:inline">{{ user.username }}</span>
+            </div>
+            <a href="{% url 'logout' %}" class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-sm transition-colors shadow-sm">
+                Salir
+            </a>
+        </div>
+        {% else %}
+        <div class="flex items-center gap-2">
+            <a href="{% url 'registro' %}" class="text-gray-300 hover:text-white px-3 py-1">Registrarse</a>
+            <button class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-white transition-colors shadow-sm" onclick="openModal()">
+                Iniciar Sesión
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</nav>
