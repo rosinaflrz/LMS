@@ -1,3 +1,5 @@
+{% load static %}
+{% load socialaccount %}
 <!DOCTYPE html>
 <html>
 
@@ -31,37 +33,32 @@
 
     <div id="loginModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-40">
         <div class="bg-white rounded p-6 w-full max-w-md relative">
-            <button class="absolute top-2 right-2 text-gray-600 hover:text-gray-900" onclick="closeModal()">
+            <button class="absolute top-2 right-2 text-gray-600 hover:text-gray-900 z-50" onclick="closeModal()">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
+            
             {% include 'usuarios/login.html' %}
-        </div>
+            
+            </div>
     </div>
 
     <script>
-        // Modal Logic
         function openModal() {
             document.getElementById('loginModal').classList.remove('hidden');
         }
         function closeModal() {
             document.getElementById('loginModal').classList.add('hidden');
         }
+        
         document.addEventListener('DOMContentLoaded', function () {
-            // Open the modal only if there are error messages inside it
-            var msgs = document.getElementById('loginMessages');
-            if (msgs) {
-                var hasError = msgs.querySelector('.text-red-600');
-                if (hasError) {
-                    openModal();
-                }
+            var modal = document.getElementById('loginModal');
+
+            if (modal.innerHTML.includes('text-red') || modal.innerHTML.includes('error')) {
+  
             }
         });
 
-        // ==========================================
-        // LÓGICA AJAX PARA INSCRIPCIÓN (Enrollment)
-        // ==========================================
 
-        // 1. Obtener CSRF Token de las cookies
         function getCookie(name) {
             let cookieValue = null;
             if (document.cookie && document.cookie !== '') {
@@ -77,12 +74,10 @@
             return cookieValue;
         }
 
-        // 2. Función principal llamada desde el botón
         function inscribirCurso(courseId) {
             const url = `/course/${courseId}/enroll/`;
             const csrftoken = getCookie('csrftoken');
 
-            // Feedback visual inmediato en el botón
             const btnContainer = document.getElementById(`enroll-container-${courseId}`);
             const originalBtn = btnContainer ? btnContainer.innerHTML : '';
             if(btnContainer) {
@@ -99,7 +94,6 @@
                 body: JSON.stringify({'course_id': courseId})
             })
             .then(response => {
-                // Si la respuesta es redirección (ej. login requerido y la sesión expiró)
                 if (response.redirected) {
                     window.location.href = response.url;
                     return;
@@ -110,10 +104,7 @@
                 return response.json();
             })
             .then(data => {
-                // Mostrar notificación
                 mostrarNotificacion(data.message, data.status);
-
-                // Actualizar UI del botón
                 if (data.status === 'success' || data.status === 'info') {
                     if (btnContainer) {
                         btnContainer.innerHTML = `
@@ -124,7 +115,6 @@
                         `;
                     }
                 } else {
-                    // Si hubo error lógico (ej. curso no publicado), restaurar botón
                     if(btnContainer) btnContainer.innerHTML = originalBtn;
                 }
             })
@@ -135,7 +125,6 @@
             });
         }
 
-        // 3. Renderizar Toast Notification
         function mostrarNotificacion(mensaje, tipo) {
             const container = document.getElementById('notification-container');
             const notif = document.createElement('div');
@@ -160,12 +149,10 @@
 
             container.appendChild(notif);
 
-            // Animación de entrada
             requestAnimationFrame(() => {
                 notif.classList.remove('translate-x-full', 'opacity-0');
             });
 
-            // Desaparecer después de 3 segundos
             setTimeout(() => {
                 notif.classList.add('opacity-0', 'translate-x-full');
                 setTimeout(() => notif.remove(), 500);

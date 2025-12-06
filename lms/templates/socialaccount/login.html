@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Iniciar sesión con Google{% endblock %}
+
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8 bg-white p-10 rounded-2xl shadow-xl text-center border border-gray-100">
+        
+        <div class="mx-auto h-16 w-16 bg-blue-50 rounded-full flex items-center justify-center mb-6 animate-pulse">
+            <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" class="h-8 w-8">
+        </div>
+
+        <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+            Conectando con Google
+        </h2>
+        
+        <p class="mt-2 text-sm text-gray-600">
+            Estás a punto de iniciar sesión en LMS usando tu cuenta de Google.
+        </p>
+
+        <div class="mt-8">
+            {% if process == "connect" %}
+            <p class="text-sm text-gray-500 mb-4">Conectando cuenta nueva...</p>
+            {% else %}
+            <p class="text-sm text-gray-500 mb-4">Haz clic para confirmar el acceso:</p>
+            {% endif %}
+
+            <form method="post" class="mt-6">
+                {% csrf_token %}
+                <button type="submit" 
+                    class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 shadow-lg hover:shadow-blue-500/30 transition-all transform hover:-translate-y-0.5">
+                    Continuar
+                </button>
+            </form>
+            
+            <a href="{% url 'login' %}" class="block mt-4 text-sm font-medium text-gray-400 hover:text-gray-600">
+                Cancelar y volver
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

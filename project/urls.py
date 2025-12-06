@@ -8,7 +8,6 @@ from drf_yasg import openapi
 from lms import views as lms_views
 from rest_framework.routers import DefaultRouter
 
-# API router (register lms viewsets here so API lives under /api/lms/)
 api_router = DefaultRouter()
 api_router.register(r'users', lms_views.UserViewSet)
 api_router.register(r'profiles', lms_views.ProfileViewSet)
@@ -38,9 +37,7 @@ urlpatterns = [
     path('', include('lms.urls')),
     path('admin/', admin.site.urls),
     path('api/lms/', include((api_router.urls, 'lms'), namespace='lms-api')),
-    # DRF browsable API login
     path('api-auth/', include('rest_framework.urls')),
-    # Swagger documentation
     re_path(r'^swagger(?P<format>\.json|\.yaml)$',
             schema_view.without_ui(cache_timeout=0), name='schema-json'),
     path('swagger/', schema_view.with_ui('swagger',
@@ -50,8 +47,6 @@ urlpatterns = [
     path('accounts/', include('allauth.urls')),
 ]
 
-# Serve media files in development
-# In production (Railway), media files are served from the volume via WhiteNoise or nginx
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

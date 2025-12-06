@@ -45,7 +45,7 @@ A Learning Management System (LMS) built with Django and Django REST Framework.
 1. Create a virtual environment:
    ```bash
    python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   source venv/bin/activate 
    ```
 
 2. Install dependencies:
@@ -93,30 +93,24 @@ A Learning Management System (LMS) built with Django and Django REST Framework.
 
 ### Steps
 
-1. **Push to GitHub**
+- **Push to GitHub**
    ```bash
    git add .
    git commit -m "Prepare for Railway deployment"
    git push origin main
    ```
 
-2. **Connect to Railway**
-   - Go to [Railway](https://railway.app)
-   - Click "New Project"
-   - Select "Deploy from GitHub repo"
-   - Choose your repository
-
-3. **Add PostgreSQL Service**
+- **Add PostgreSQL Service**
    - In Railway dashboard, click "New" → "Database" → "Add PostgreSQL"
    - Railway will automatically set `DATABASE_URL`
 
-4. **Add Volume for Static and Media Files**
+- **Add Volume for Static and Media Files**
    - In Railway dashboard, click "New" → "Volume"
    - Name it (e.g., `staticfiles-volume`)
    - Mount it to your web service at path: `/staticfiles`
    - This volume will store both static files and media uploads
 
-5. **Configure Environment Variables**
+- **Configure Environment Variables**
    In Railway dashboard, add these environment variables (see `.env.example` for reference):
    - `SECRET_KEY`: Django secret key (generate a new one for production)
    - `DEBUG`: Set to `False` for production
@@ -127,17 +121,6 @@ A Learning Management System (LMS) built with Django and Django REST Framework.
    
    **Note**: See `.env.example` file for detailed descriptions of all Railway environment variables.
 
-6. **Deploy**
-   - Railway will automatically detect `Dockerfile.railway` and deploy
-   - Tests will run during build - if they fail, deployment is blocked
-   - On startup, the app will:
-     - Create necessary directories in the volume
-     - Run `makemigrations` and `migrate`
-     - Collect static files to the volume
-     - Start Gunicorn server
-   - The app will be available at your Railway domain
-
-See `RAILWAY_VOLUME_SETUP.md` for detailed volume setup instructions.
 
 ### Generate Secret Key
 
@@ -156,27 +139,3 @@ python manage.py create_sample_courses
 ```bash
 python manage.py create_sample_lessons
 ```
-
-## Project Structure
-
-```
-djangop1/
-├── lms/              # Main application
-│   ├── models.py     # Database models
-│   ├── views.py      # View functions and ViewSets
-│   ├── urls.py       # URL routing
-│   └── templates/    # HTML templates
-├── project/          # Django project settings
-│   ├── settings.py   # Django settings
-│   └── urls.py       # Root URL configuration
-├── Dockerfile        # Production Docker configuration
-├── docker-compose.yaml  # Local development Docker setup
-└── requirements.txt  # Python dependencies
-```
-
-## API Documentation
-
-Once deployed, access the API documentation at:
-- Swagger UI: `/swagger/`
-- ReDoc: `/redoc/`
-

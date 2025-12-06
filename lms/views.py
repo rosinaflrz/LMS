@@ -10,8 +10,9 @@ from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from .forms import RegistroForm
 from django.http import JsonResponse
-# Importación nueva necesaria para restringir a POST
 from django.views.decorators.http import require_POST 
+from django.core.mail import send_mail
+from django.conf import settings
 
 from .models import (
     Profile, Category, Course, Lesson, Enrollment,
@@ -40,15 +41,12 @@ def registro(request):
 
 
 def iniciar_sesion(request):
-    # Detect whether a Google SocialApp is configured for allauth so the
-    # template can safely show/hide the provider login link.
     google_provider_enabled = False
     try:
         from allauth.socialaccount.models import SocialApp
         google_provider_enabled = SocialApp.objects.filter(
             provider='google').exists()
     except Exception:
-        # allauth may not be available or DB may not have SocialApp entries.
         google_provider_enabled = False
 
     if request.method == 'POST':
@@ -60,8 +58,6 @@ def iniciar_sesion(request):
             return redirect('perfil')
         else:
             messages.error(request, 'Credenciales incorrectas')
-            # Redirect to home so the base template (which contains the login modal)
-            # will render the messages and our JS will keep the modal open.
             return redirect('home')
     return render(request, 'usuarios/login.html', {'google_provider_enabled': google_provider_enabled})
 
@@ -77,33 +73,24 @@ def cerrar_sesion(request):
 
 
 def index(request):
-    # Show up to 20 published courses on the home page
     courses = Course.objects.filter(
         status='published').order_by('-created_at')[:20]
     return render(request, 'index.html', {'courses': courses})
 
-
-# --- MODIFICACIÓN AJAX POST AQUÍ ---
 @login_required
 @require_POST  # Solo permite métodos POST
 def enroll_course(request, course_id):
     """Enroll the current user in a course using AJAX"""
-    
-    # 1. Verificar si es una petición AJAX (Fetch/XHR)
-    # Algunos navegadores modernos no envían X-Requested-With por defecto en fetch,
-    # así que verificamos también el Content-Type o el header manual.
     is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.headers.get('Content-Type') == 'application/json'
 
     course = get_object_or_404(Course, id=course_id, status='published')
     
-    # Intentar inscribir (lógica de negocio)
     enrollment, created = Enrollment.objects.get_or_create(
         student=request.user,
         course=course,
         defaults={'status': 'active'}
     )
     
-    # 2. Si es AJAX, devolvemos JSON
     if is_ajax:
         if created:
             return JsonResponse({
@@ -118,15 +105,12 @@ def enroll_course(request, course_id):
                 'course_id': course.id
             })
 
-    # 3. Fallback: Si por alguna razón no es AJAX (ej. JS deshabilitado), 
-    # mantenemos el comportamiento antiguo de redirección
     if created:
         messages.success(request, f'Te has inscrito exitosamente en {course.title}')
     else:
         messages.info(request, f'Ya estabas inscrito en {course.title}')
     
     return redirect('home')
-# -----------------------------------
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -263,13 +247,11 @@ def list_courses_ajax(request):
         return JsonResponse({'courses': courses})
     return JsonResponse({'error': 'bad request'}, status=400)
 
-# ... importaciones existentes ...
 
 def course_detail(request, course_id):
     """Vista para ver los detalles de un curso"""
     course = get_object_or_404(Course, id=course_id)
     
-    # Verificar si el usuario ya está inscrito para mostrar/ocultar botones
     is_enrolled = False
     if request.user.is_authenticated:
         is_enrolled = Enrollment.objects.filter(
@@ -285,8 +267,6 @@ def course_detail(request, course_id):
 
 @login_required
 def my_courses(request):
-    """Vista de cursos inscritos del estudiante"""
-    # Obtenemos las inscripciones del usuario y traemos los datos del curso (select_related)
     enrollments = Enrollment.objects.filter(
         student=request.user
     ).select_related('course').order_by('-enrolled_at')
@@ -294,16 +274,49 @@ def my_courses(request):
     return render(request, 'my_courses.html', {'enrollments': enrollments})
 
 def list_categories_ajax(request):
-    """
-    AJAX GET: Retorna un listado de categorías.
-    Modelo utilizado: Category (distinto a Course).
-    """
-    # Verificamos que sea GET (y opcionalmente que sea AJAX)
     if request.method == 'GET':
-        # Obtenemos todas las categorías (id, nombre y descripción)
         categories = list(Category.objects.all().values('id', 'name', 'description'))
         
-        # Retornamos la respuesta en JSON
         return JsonResponse({'categories': categories}, safe=False)
     
     return JsonResponse({'error': 'Método no permitido'}, status=405)
+
+def registro(request):
+    if request.method == 'POST':
+        form = RegistroForm(request.POST)
+        if form.is_valid():
+            user = form.save(commit=False)
+            user.set_password(form.cleaned_data['password'])
+            
+            user.is_active = False 
+            user.save()
+            
+            try:
+                domain = request.META['HTTP_HOST']
+                
+                activation_link = f"http://{domain}/activate/{user.id}/"
+                
+                subject = "¡Bienvenida/o a LMS! Activa tu cuenta"
+                message = (
+                    f"Hola {user.first_name or user.username},\n\n"
+                    f"Gracias por registrarte en nuestra plataforma.\n"
+                    f"Para activar tu cuenta y comenzar a aprender, por favor haz clic en el siguiente enlace:\n\n"
+                    f"{activation_link}\n\n"
+                    f"Si no solicitaste este registro, ignora este mensaje."
+                )
+                from_email = settings.EMAIL_HOST_USER
+                recipient_list = [user.email]
+                
+                send_mail(subject, message, from_email, recipient_list, fail_silently=False)
+                
+                messages.success(request, f'Registro exitoso. Hemos enviado un correo a {user.email} para activar tu cuenta.')
+                
+            except Exception as e:
+                messages.error(request, f'Error al enviar correo: {e}')
+                print(f"Error envío correo: {e}")
+
+            return redirect('login')
+    else:
+        form = RegistroForm()
+    return render(request, 'usuarios/registro.html', {'form': form})
+

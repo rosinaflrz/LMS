@@ -31,7 +31,6 @@
         const btn = this;
         const container = document.getElementById('categoriesContainer');
         
-        // Efecto de carga visual
         btn.textContent = 'Cargando...';
         btn.disabled = true;
 
@@ -44,16 +43,13 @@
         })
         .then(response => response.json())
         .then(data => {
-            // Limpiar contenedor antes de agregar nuevas cards
             container.innerHTML = '';
             
-            // Log para tu evidencia en consola
             console.log("=== RESULTADOS AJAX GET (Categorías) ===");
             console.log(data);
 
             if (data.categories && data.categories.length > 0) {
                 data.categories.forEach(cat => {
-                    // Crear el HTML de la tarjeta para cada categoría
                     const cardHTML = `
                         <div class="bg-white p-4 rounded-lg shadow-md border-l-4 border-purple-500 hover:shadow-lg transition">
                             <h4 class="font-bold text-lg text-gray-800">${cat.name}</h4>
@@ -61,14 +57,12 @@
                             <span class="text-xs text-purple-400 mt-2 block font-mono">ID: ${cat.id}</span>
                         </div>
                     `;
-                    // Inyectar al contenedor
                     container.innerHTML += cardHTML;
                 });
             } else {
                 container.innerHTML = '<p class="text-gray-500 col-span-3">No se encontraron categorías.</p>';
             }
 
-            // Restaurar botón
             btn.textContent = 'Cargar Categorías';
             btn.disabled = false;
         })
